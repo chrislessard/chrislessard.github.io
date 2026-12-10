@@ -495,14 +495,8 @@
       <div class="card">
         <form id="expense-form" class="form-grid" novalidate>
           <div class="field-row">
-            <div>
-              <label class="field-label" for="expense-name">Expense</label>
-              <input id="expense-name" type="text" placeholder="Coffee, groceries..." autocomplete="off" required>
-            </div>
-            <div>
-              <label class="field-label" for="expense-price">Price</label>
-              <input id="expense-price" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" required>
-            </div>
+            <input id="expense-name" type="text" placeholder="Expense" aria-label="Expense" autocomplete="off" required>
+            <input id="expense-price" type="text" inputmode="decimal" placeholder="$0.00" aria-label="Price" autocomplete="off" required>
           </div>
           <button class="btn btn-primary" type="submit">Add Expense</button>
           <div id="form-status" class="status-msg" role="status" aria-live="polite"></div>
