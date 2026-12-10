@@ -7,44 +7,45 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Budget">
-  <meta name="theme-color" content="#e5e2d8" id="meta-theme-color">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
   <title>Budget</title>
   <style>
     :root {
-      --bg: #e5e2d8;
-      --ink: #000000;
-      --taupe: #90827f;
-      --muted: #6d615e;
-      --line: rgba(0, 0, 0, 0.18);
-      --line-strong: #000000;
-      --field-bg: rgba(0, 0, 0, 0.045);
-      --field-focus-bg: #000000;
-      --field-focus-ink: #e5e2d8;
-      --btn-bg: #000000;
-      --btn-ink: #e5e2d8;
-      --btn-hover-bg: #90827f;
-      --btn-hover-ink: #000000;
-      --danger: #b3261e;
-      --ok: #265b36;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f0f0f4;
+      --text: #111114;
+      --muted: #666670;
+      --border: #e3e3e8;
+      --accent: #007aff;
+      --accent-hover: #0066d6;
+      --danger: #d93025;
+      --danger-bg: rgba(217, 48, 37, 0.1);
+      --ok: #1e8e3e;
+      --ok-bg: rgba(30, 142, 62, 0.12);
+      --warn: #b26a00;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
 
-    body.settings-open {
-      --bg: #111111;
-      --ink: #e5e2d8;
-      --taupe: #90827f;
-      --muted: #a89b98;
-      --line: rgba(229, 226, 216, 0.18);
-      --line-strong: #e5e2d8;
-      --field-bg: rgba(229, 226, 216, 0.08);
-      --field-focus-bg: #e5e2d8;
-      --field-focus-ink: #111111;
-      --btn-bg: #e5e2d8;
-      --btn-ink: #111111;
-      --btn-hover-bg: #90827f;
-      --btn-hover-ink: #111111;
-      --danger: #ff6961;
-      --ok: #8fd6a4;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111113;
+        --surface: #1c1c20;
+        --surface-alt: #26262c;
+        --text: #f5f5f7;
+        --muted: #9a9aa6;
+        --border: #2e2e36;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --danger: #ff453a;
+        --danger-bg: rgba(255, 69, 58, 0.16);
+        --ok: #30d158;
+        --ok-bg: rgba(48, 209, 88, 0.16);
+        --warn: #ffd60a;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      }
     }
 
     * {
@@ -55,178 +56,57 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Helvetica Neue", Helvetica, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-      font-weight: 400;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: geometricPrecision;
-      transition: background-color 420ms var(--ease), color 420ms var(--ease);
       min-height: 100dvh;
-      padding: calc(20px + env(safe-area-inset-top)) 22px calc(48px + env(safe-area-inset-bottom));
-    }
-
-    /* Switch-style rotated left studio rail on wider viewports */
-    .side-rail {
-      display: none;
-    }
-
-    @media (min-width: 860px) {
-      body {
-        padding: 48px 56px 80px 148px;
-      }
-
-      .side-rail {
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 40;
-        display: flex;
-        align-items: flex-end;
-        gap: 44px;
-        padding: 0 40px 36px 48px;
-        transform-origin: top left;
-        transform: rotate(90deg) translateY(-100%);
-        white-space: nowrap;
-      }
-
-      .side-rail .rail-brand {
-        font-size: 15px;
-        font-weight: 500;
-        letter-spacing: -0.01em;
-        color: var(--ink);
-        border: 0;
-        background: none;
-        padding: 0 0 3px;
-        cursor: pointer;
-        border-bottom: 1.75px solid var(--ink);
-        transition: color 220ms ease, border-color 220ms ease;
-      }
-
-      .side-rail .rail-brand:hover {
-        color: var(--taupe);
-        border-bottom-color: var(--taupe);
-      }
-
-      .side-rail .rail-meta {
-        font-size: 14px;
-        color: var(--muted);
-        letter-spacing: 0.01em;
-      }
-
-      .side-rail .rail-link {
-        font-size: 15px;
-        font-weight: 400;
-        color: var(--ink);
-        border: 0;
-        background: none;
-        padding: 0;
-        cursor: pointer;
-        transition: color 220ms ease;
-      }
-
-      .side-rail .rail-link:hover {
-        color: var(--taupe);
-      }
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
     }
 
     .app {
-      max-width: 640px;
+      max-width: 480px;
       margin: 0 auto;
     }
 
-    @media (min-width: 860px) {
-      .app {
-        margin: 0;
-        max-width: 680px;
-      }
-    }
-
-    /* Top editorial bar */
-    .masthead {
+    .topbar {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 18px;
-      border-bottom: 1.5px solid var(--line-strong);
-      margin-bottom: 34px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .brand-mark {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      padding: 0;
-      margin: 0;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 500;
-      letter-spacing: -0.01em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: baseline;
-      gap: 10px;
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      flex: 1;
     }
 
-    .brand-mark .brand-sub {
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--muted);
-    }
-
-    .nav-tabs {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-    }
-
-    .nav-btn {
+    .tab-btn {
       appearance: none;
       border: 0;
       background: transparent;
       color: var(--muted);
-      font-family: inherit;
       font-size: 15px;
-      font-weight: 500;
-      padding: 6px 0 4px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 9px;
       cursor: pointer;
-      position: relative;
-      transition: color 220ms ease;
       min-height: 40px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      transition: background 0.15s, color 0.15s;
     }
 
-    .nav-btn::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 6px;
-      height: 1.75px;
-      background: currentColor;
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 280ms var(--ease);
-    }
-
-    .nav-btn:hover {
-      color: var(--ink);
-    }
-
-    .nav-btn.active {
-      color: var(--ink);
-    }
-
-    .nav-btn.active::after {
-      transform: scaleX(1);
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
     .panel {
@@ -235,92 +115,40 @@
 
     .panel.active {
       display: block;
-      animation: panelReveal 420ms var(--ease) both;
     }
 
-    @keyframes panelReveal {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 14px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .panel.active {
-        animation: none;
-      }
-      body {
-        transition: none;
-      }
-    }
-
-    /* Hero Balance */
-    .hero {
-      margin-bottom: 40px;
-    }
-
-    .hero-top {
+    .budget-header {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .eyebrow {
-      display: inline-block;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: var(--muted);
-      border-bottom: 1.5px solid var(--taupe);
-      padding-bottom: 3px;
-    }
-
-    .text-action {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 500;
-      padding: 6px 0;
-      min-height: 36px;
-      cursor: pointer;
-      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: color 200ms ease;
+      justify-content: space-between;
+      margin-bottom: 6px;
     }
 
-    .text-action:hover {
-      color: var(--ink);
-    }
-
-    .text-action .arrow {
-      display: inline-block;
-      transition: transform 220ms var(--ease);
-    }
-
-    .text-action:hover .arrow {
-      transform: translateX(4px);
+    .label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .remaining {
-      font-size: clamp(3.25rem, 13vw, 6.2rem);
-      font-weight: 500;
-      letter-spacing: -0.045em;
-      line-height: 0.94;
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
       font-variant-numeric: tabular-nums;
-      margin: 6px 0 22px;
-      color: var(--ink);
+      margin: 4px 0 10px;
       word-break: break-word;
-      transition: color 240ms ease;
     }
 
     .remaining.negative {
@@ -328,22 +156,23 @@
     }
 
     .progress-track {
-      height: 2px;
-      background: var(--line);
-      width: 100%;
-      margin-bottom: 12px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
       overflow: hidden;
+      margin-bottom: 10px;
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--ink);
-      transition: width 320ms var(--ease), background-color 240ms ease;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
     }
 
     .progress-fill.warn {
-      background: var(--taupe);
+      background: var(--warn);
     }
 
     .progress-fill.over {
@@ -353,182 +182,145 @@
     .budget-meta {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      font-size: 14px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Editorial Sections */
-    .block {
-      padding: 28px 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .block-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .block-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink);
-      display: inline-block;
-      border-bottom: 1.75px solid var(--ink);
-      padding-bottom: 3px;
-    }
-
-    .count-note {
       font-size: 13px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Forms & Sharp Switch Inputs */
-    .form-stack {
+    .form-grid {
       display: grid;
-      gap: 12px;
+      gap: 10px;
     }
 
     .field-row {
       display: grid;
-      grid-template-columns: 1fr 132px;
+      grid-template-columns: 1fr 130px;
       gap: 10px;
     }
 
     label.field-label {
       display: block;
-      font-size: 12px;
-      font-weight: 500;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 6px;
-      letter-spacing: 0.02em;
     }
 
     input[type="text"],
     input[type="number"],
     textarea {
       width: 100%;
-      appearance: none;
-      -webkit-appearance: none;
-      border-radius: 0;
       font-family: inherit;
       font-size: 16px;
-      font-weight: 400;
-      color: var(--ink);
-      background: var(--field-bg);
+      color: var(--text);
+      background: var(--surface-alt);
       border: 1px solid transparent;
-      border-bottom-color: var(--line-strong);
-      padding: 13px 14px;
-      min-height: 48px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: 46px;
       outline: none;
-      transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
-    }
-
-    input::placeholder,
-    textarea::placeholder {
-      color: var(--muted);
-      opacity: 0.85;
+      transition: border-color 0.15s, background 0.15s;
     }
 
     input:focus,
     textarea:focus {
-      background: var(--field-focus-bg);
-      color: var(--field-focus-ink);
-      border-color: var(--field-focus-bg);
-    }
-
-    input:focus::placeholder,
-    textarea:focus::placeholder {
-      color: transparent;
+      border-color: var(--accent);
+      background: var(--surface);
     }
 
     textarea {
-      min-height: 118px;
+      min-height: 110px;
       resize: vertical;
-      line-height: 1.45;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      line-height: 1.4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 16px;
     }
 
-    /* Buttons */
     .btn {
       appearance: none;
-      -webkit-appearance: none;
-      border-radius: 0;
-      border: 1.5px solid var(--line-strong);
+      border: 0;
+      border-radius: 12px;
       font-family: inherit;
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      padding: 13px 18px;
-      min-height: 48px;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 16px;
+      min-height: 46px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, background 0.15s, transform 0.05s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
     }
 
     .btn-primary {
-      background: var(--btn-bg);
-      color: var(--btn-ink);
-      border-color: var(--btn-bg);
+      background: var(--accent);
+      color: #ffffff;
       width: 100%;
     }
 
     .btn-primary:hover {
-      background: var(--btn-hover-bg);
-      color: var(--btn-hover-ink);
-      border-color: var(--btn-hover-bg);
+      background: var(--accent-hover);
     }
 
     .btn-secondary {
-      background: transparent;
-      color: var(--ink);
-      border-color: var(--line-strong);
+      background: var(--surface-alt);
+      color: var(--text);
     }
 
-    .btn-secondary:hover {
-      background: var(--ink);
-      color: var(--bg);
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 6px 10px;
+      min-height: 34px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-alt);
     }
 
     .btn-danger {
-      background: transparent;
+      background: var(--danger-bg);
       color: var(--danger);
-      border-color: var(--danger);
       width: 100%;
     }
 
-    .btn-danger:hover {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
     .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 400px) {
-      .btn-row {
-        grid-template-columns: 1fr;
-      }
-      .field-row {
-        grid-template-columns: 1fr 115px;
-      }
+    .btn-row .btn {
+      flex: 1;
+      min-width: 120px;
     }
 
-    /* Expense Ledger */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .count-pill {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     .expense-list {
       list-style: none;
       margin: 0;
@@ -539,10 +331,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      padding: 15px 0;
-      border-top: 1px solid var(--line);
-      transition: border-color 200ms ease;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
     }
 
     .expense-item:first-child {
@@ -550,20 +341,8 @@
       padding-top: 4px;
     }
 
-    .expense-left {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .expense-index {
-      font-size: 12px;
-      color: var(--taupe);
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-      min-width: 22px;
+    .expense-item:last-child {
+      padding-bottom: 2px;
     }
 
     .expense-info {
@@ -572,118 +351,82 @@
     }
 
     .expense-name {
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 500;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      color: var(--ink);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      transition: color 200ms ease;
-    }
-
-    .expense-item:hover .expense-name {
-      color: var(--taupe);
     }
 
     .expense-date {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .expense-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .expense-amount {
-      font-size: 18px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
+      font-size: 16px;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Switch signature geometric X mark */
-    .x-btn {
+    .delete-btn {
       appearance: none;
       border: 0;
       background: transparent;
-      width: 36px;
-      height: 36px;
-      padding: 0;
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 20px;
+      line-height: 1;
       cursor: pointer;
-      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--muted);
     }
 
-    .x-btn::before,
-    .x-btn::after {
-      content: "";
-      position: absolute;
-      width: 15px;
-      height: 1.5px;
-      background: currentColor;
-      transition: background-color 180ms ease, transform 200ms var(--ease);
-    }
-
-    .x-btn::before {
-      transform: rotate(45deg);
-    }
-
-    .x-btn::after {
-      transform: rotate(-45deg);
-    }
-
-    .x-btn:hover {
+    .delete-btn:hover {
+      background: var(--danger-bg);
       color: var(--danger);
     }
 
     .empty-state {
-      margin: 8px 0 4px;
-      font-size: 16px;
+      text-align: center;
       color: var(--muted);
-      line-height: 1.5;
-    }
-
-    /* Settings Typography */
-    .settings-lead {
-      font-size: clamp(2rem, 7vw, 3.2rem);
-      font-weight: 500;
-      letter-spacing: -0.035em;
-      line-height: 1.02;
-      margin: 0 0 28px;
-      color: var(--ink);
+      font-size: 15px;
+      padding: 20px 8px;
+      margin: 0;
     }
 
     .help-text {
-      font-size: 14px;
+      font-size: 13px;
       color: var(--muted);
-      margin: 0 0 16px;
-      line-height: 1.5;
+      margin: 6px 0 12px;
+      line-height: 1.45;
     }
 
     .help-text code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-      font-size: 12.5px;
-      color: var(--ink);
-      border-bottom: 1px solid var(--taupe);
-      padding-bottom: 1px;
+      background: var(--surface-alt);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 12px;
     }
 
     .status-msg {
       display: none;
       font-size: 14px;
-      padding: 10px 0 2px;
-      line-height: 1.45;
-      border-top: 1px solid var(--line);
-      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      line-height: 1.4;
     }
 
     .status-msg.show {
@@ -691,10 +434,12 @@
     }
 
     .status-msg.ok {
+      background: var(--ok-bg);
       color: var(--ok);
     }
 
     .status-msg.err {
+      background: var(--danger-bg);
       color: var(--danger);
     }
 
@@ -707,35 +452,27 @@
       pointer-events: none;
     }
 
-    .sub-spacer {
-      height: 18px;
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
     }
   </style>
 </head>
 <body>
-  <aside class="side-rail" aria-hidden="true">
-    <button id="rail-brand-btn" class="rail-brand" type="button">Budget</button>
-    <span class="rail-meta">Two-Week Ledger</span>
-    <button id="rail-toggle-btn" class="rail-link" type="button">Settings &#10230;</button>
-  </aside>
-
   <main class="app">
-    <header class="masthead">
-      <button id="brand-home-btn" class="brand-mark" type="button">
-        <span>Budget</span>
-        <span class="brand-sub">Two-Week Ledger</span>
-      </button>
-      <nav class="nav-tabs" role="tablist" aria-label="Views">
-        <button id="tab-main" class="nav-btn active" role="tab" aria-selected="true" aria-controls="panel-main" type="button">Overview</button>
-        <button id="tab-settings" class="nav-btn" role="tab" aria-selected="false" aria-controls="panel-settings" type="button">Settings</button>
-      </nav>
-    </header>
+    <nav class="topbar" aria-label="Primary">
+      <div class="tabs" role="tablist">
+        <button id="tab-main" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-main" type="button">Budget</button>
+        <button id="tab-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings" type="button">Settings</button>
+      </div>
+    </nav>
 
     <section id="panel-main" class="panel active" role="tabpanel" aria-labelledby="tab-main">
-      <div class="hero">
-        <div class="hero-top">
-          <span class="eyebrow">Remaining</span>
-          <button id="reset-period-btn" class="text-action" type="button">Reset period <span class="arrow">&#10230;</span></button>
+      <div class="card">
+        <div class="budget-header">
+          <span class="label">Remaining Budget</span>
+          <button id="reset-period-btn" class="btn btn-ghost" type="button">Reset</button>
         </div>
         <div id="remaining-amount" class="remaining">$2,000.00</div>
         <div class="progress-track" aria-hidden="true">
@@ -747,14 +484,11 @@
         </div>
       </div>
 
-      <div class="block">
-        <div class="block-head">
-          <h2 class="block-title">New Expense</h2>
-        </div>
-        <form id="expense-form" class="form-stack" novalidate>
+      <div class="card">
+        <form id="expense-form" class="form-grid" novalidate>
           <div class="field-row">
             <div>
-              <label class="field-label" for="expense-name">Item</label>
+              <label class="field-label" for="expense-name">Expense</label>
               <input id="expense-name" type="text" placeholder="Coffee, groceries..." autocomplete="off" required>
             </div>
             <div>
@@ -762,90 +496,63 @@
               <input id="expense-price" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" required>
             </div>
           </div>
-          <button class="btn btn-primary" type="submit">
-            <span>Add Expense</span>
-            <span aria-hidden="true">&#10230;</span>
-          </button>
+          <button class="btn btn-primary" type="submit">Add Expense</button>
           <div id="form-status" class="status-msg" role="status" aria-live="polite"></div>
         </form>
       </div>
 
-      <div class="block">
-        <div class="block-head">
-          <h2 class="block-title">Ledger</h2>
-          <span id="expense-count" class="count-note">00 items</span>
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Expenses</h2>
+          <span id="expense-count" class="count-pill">0 items</span>
         </div>
         <ul id="expense-list" class="expense-list"></ul>
-        <p id="empty-state" class="empty-state">No spends recorded yet. Enter an expense above to begin.</p>
+        <p id="empty-state" class="empty-state">No expenses yet. Add your first spend above.</p>
       </div>
     </section>
 
     <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings">
-      <h1 class="settings-lead">Configuration &amp; Import</h1>
-
-      <div class="block">
-        <div class="block-head">
-          <h2 class="block-title">Starting Budget</h2>
-        </div>
-        <p class="help-text">System default is $2,000.00. Updating this recalculates your remaining balance immediately.</p>
-        <form id="budget-config-form" class="form-stack" novalidate>
+      <div class="card">
+        <h2 class="section-title">Starting Budget</h2>
+        <p class="help-text">System default is $2,000.00. Changing this updates your remaining budget immediately.</p>
+        <form id="budget-config-form" class="form-grid" novalidate>
           <div>
-            <label class="field-label" for="config-budget">Amount ($)</label>
+            <label class="field-label" for="config-budget">Budget Amount ($)</label>
             <input id="config-budget" type="text" inputmode="decimal" placeholder="2000" autocomplete="off">
           </div>
           <div class="btn-row">
-            <button class="btn btn-primary" type="submit">
-              <span>Save</span>
-              <span aria-hidden="true">&#10230;</span>
-            </button>
-            <button id="restore-default-budget-btn" class="btn btn-secondary" type="button">
-              <span>Default ($2,000)</span>
-            </button>
+            <button class="btn btn-primary" type="submit">Save Budget</button>
+            <button id="restore-default-budget-btn" class="btn btn-secondary" type="button">Default ($2,000)</button>
           </div>
           <div id="budget-status" class="status-msg" role="status" aria-live="polite"></div>
         </form>
       </div>
 
-      <div class="block">
-        <div class="block-head">
-          <h2 class="block-title">Import CSV</h2>
-        </div>
+      <div class="card">
+        <h2 class="section-title">Import Expenses (CSV)</h2>
         <p class="help-text">
-          Append rows formatted as <code>name,price</code> or <code>name,price,date</code> (headers optional).
+          Add multiple lines using <code>name,price</code> or <code>name,price,date</code> (headers optional).
           Example: <code>Coffee,4.75</code>
         </p>
 
         <input id="csv-file-input" class="file-input-hidden" type="file" accept=".csv,text/csv,text/plain">
-        <button id="csv-file-btn" class="btn btn-secondary" style="width: 100%;" type="button">
-          <span>Upload CSV File</span>
-          <span aria-hidden="true">&#10230;</span>
-        </button>
+        <button id="csv-file-btn" class="btn btn-secondary" style="width: 100%;" type="button">Upload CSV File</button>
 
-        <div class="sub-spacer"></div>
+        <div class="divider"></div>
 
         <label class="field-label" for="csv-textarea">Or Paste Raw CSV</label>
         <textarea id="csv-textarea" placeholder="Coffee, 4.75&#10;Groceries, 86.20, 2026-12-10"></textarea>
         <div class="btn-row" style="margin-top: 10px;">
-          <button id="paste-clipboard-btn" class="btn btn-secondary" type="button">
-            <span>Paste Clipboard</span>
-          </button>
-          <button id="import-text-btn" class="btn btn-primary" type="button">
-            <span>Import Lines</span>
-            <span aria-hidden="true">&#10230;</span>
-          </button>
+          <button id="paste-clipboard-btn" class="btn btn-secondary" type="button">Paste Clipboard</button>
+          <button id="import-text-btn" class="btn btn-primary" type="button">Import Lines</button>
         </div>
         <div id="import-status" class="status-msg" role="status" aria-live="polite"></div>
       </div>
 
-      <div class="block">
-        <div class="block-head">
-          <h2 class="block-title">Clear Data</h2>
-        </div>
-        <p class="help-text">Permanently removes every saved expense and restores the $2,000.00 default budget.</p>
-        <button id="clear-all-btn" class="btn btn-danger" type="button">
-          <span>Clear All Data</span>
-          <span aria-hidden="true">&#10230;</span>
-        </button>
+      <div class="card">
+        <h2 class="section-title">Danger Zone</h2>
+        <p class="help-text">Deletes all expenses and resets your starting budget back to the $2,000.00 default.</p>
+        <button id="clear-all-btn" class="btn btn-danger" type="button">Clear All Data</button>
         <div id="clear-status" class="status-msg" role="status" aria-live="polite"></div>
       </div>
     </section>
@@ -857,10 +564,6 @@
       const DEFAULT_BUDGET_CENTS = 200000;
 
       const els = {
-        metaTheme: document.getElementById("meta-theme-color"),
-        railBrandBtn: document.getElementById("rail-brand-btn"),
-        railToggleBtn: document.getElementById("rail-toggle-btn"),
-        brandHomeBtn: document.getElementById("brand-home-btn"),
         tabMain: document.getElementById("tab-main"),
         tabSettings: document.getElementById("tab-settings"),
         panelMain: document.getElementById("panel-main"),
@@ -930,7 +633,6 @@
       }
 
       let state = loadState();
-      let activeTab = "main";
 
       function saveState() {
         try {
@@ -953,6 +655,7 @@
         let cleaned = raw.trim().replace(/[$\s]/g, "");
         if (!cleaned) return null;
 
+        // Support decimal comma like "12,50" when no dot is present
         if (cleaned.includes(",") && !cleaned.includes(".") && /,\d{1,2}$/.test(cleaned)) {
           cleaned = cleaned.replace(",", ".");
         } else {
@@ -988,13 +691,7 @@
       }
 
       function switchTab(tab) {
-        activeTab = tab;
         const isMain = tab === "main";
-        document.body.classList.toggle("settings-open", !isMain);
-        if (els.metaTheme) {
-          els.metaTheme.setAttribute("content", isMain ? "#e5e2d8" : "#111111");
-        }
-
         els.tabMain.classList.toggle("active", isMain);
         els.tabMain.setAttribute("aria-selected", String(isMain));
         els.panelMain.classList.toggle("active", isMain);
@@ -1002,8 +699,6 @@
         els.tabSettings.classList.toggle("active", !isMain);
         els.tabSettings.setAttribute("aria-selected", String(!isMain));
         els.panelSettings.classList.toggle("active", !isMain);
-
-        els.railToggleBtn.innerHTML = isMain ? "Settings &#10230;" : "Overview &#10230;";
 
         if (!isMain) {
           els.configBudget.value = formatInputCents(state.budgetCents);
@@ -1026,21 +721,13 @@
         els.budgetSummary.textContent = "of " + formatCents(state.budgetCents);
 
         const count = state.expenses.length;
-        const paddedCount = String(count).padStart(2, "0");
-        els.expenseCount.textContent = count === 1 ? "01 item" : paddedCount + " items";
+        els.expenseCount.textContent = count === 1 ? "1 item" : count + " items";
         els.emptyState.style.display = count === 0 ? "block" : "none";
 
         els.expenseList.innerHTML = "";
-        state.expenses.forEach((item, idx) => {
+        for (const item of state.expenses) {
           const li = document.createElement("li");
           li.className = "expense-item";
-
-          const left = document.createElement("div");
-          left.className = "expense-left";
-
-          const indexEl = document.createElement("span");
-          indexEl.className = "expense-index";
-          indexEl.textContent = String(count - idx).padStart(2, "0");
 
           const info = document.createElement("div");
           info.className = "expense-info";
@@ -1054,7 +741,6 @@
           date.textContent = formatExpenseDate(item.createdAt);
 
           info.append(name, date);
-          left.append(indexEl, info);
 
           const right = document.createElement("div");
           right.className = "expense-right";
@@ -1065,8 +751,9 @@
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
-          delBtn.className = "x-btn";
+          delBtn.className = "delete-btn";
           delBtn.setAttribute("aria-label", "Delete " + item.name);
+          delBtn.textContent = "×";
           delBtn.addEventListener("click", () => {
             if (!confirm('Delete "' + item.name + '" (' + formatCents(item.amountCents) + ")?")) return;
             state.expenses = state.expenses.filter((e) => e.id !== item.id);
@@ -1075,9 +762,9 @@
           });
 
           right.append(amount, delBtn);
-          li.append(left, right);
+          li.append(info, right);
           els.expenseList.appendChild(li);
-        });
+        }
       }
 
       function parseCsvRows(text) {
@@ -1123,6 +810,7 @@
         if (!raw) return null;
         const trimmed = raw.trim();
         if (!trimmed) return null;
+        // Treat bare YYYY-MM-DD as local midday so timezone offsets do not shift the calendar day
         const isoDateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
         if (isoDateOnly) {
           const d = new Date(Number(isoDateOnly[1]), Number(isoDateOnly[2]) - 1, Number(isoDateOnly[3]), 12, 0, 0);
@@ -1161,6 +849,7 @@
           let amountCents = parsePriceToCents(cells[1]);
           let createdAt = cells[2] ? parseOptionalDate(cells[2]) : null;
 
+          // Also allow date,name,price format if column 2 is not a price and column 3 is
           if (amountCents === null && cells.length >= 3) {
             const altCents = parsePriceToCents(cells[2]);
             const altDate = parseOptionalDate(cells[0]);
@@ -1193,6 +882,7 @@
           return;
         }
 
+        // Prepend newest imported items so they appear at the top
         state.expenses = [...imported.reverse(), ...state.expenses];
         saveState();
         render();
@@ -1209,9 +899,6 @@
 
       els.tabMain.addEventListener("click", () => switchTab("main"));
       els.tabSettings.addEventListener("click", () => switchTab("settings"));
-      els.brandHomeBtn.addEventListener("click", () => switchTab("main"));
-      els.railBrandBtn.addEventListener("click", () => switchTab("main"));
-      els.railToggleBtn.addEventListener("click", () => switchTab(activeTab === "main" ? "settings" : "main"));
 
       els.expenseForm.addEventListener("submit", (e) => {
         e.preventDefault();
