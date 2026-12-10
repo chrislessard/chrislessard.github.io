@@ -7,53 +7,31 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Budget">
-  <meta name="theme-color" content="#f9f8f5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbfbfb">
   <title>Budget</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f9f8f5;
+      --bg: #fbfbfb;
       --surface: #ffffff;
-      --surface-alt: #f2f1ec;
-      --text: #181816;
-      --muted: #6f6d66;
-      --border: #dfddd5;
-      --accent: #181816;
-      --accent-hover: #353530;
+      --surface-alt: #f6f6f6;
+      --text: #1b1b1b;
+      --muted: #848484;
+      --border: #eeeeee;
+      --accent: #1b1b1b;
+      --accent-hover: #363636;
       --accent-ink: #ffffff;
-      --price: #c84b31;
-      --danger: #b81d13;
-      --danger-bg: rgba(184, 29, 19, 0.08);
-      --ok: #266041;
-      --ok-bg: rgba(38, 96, 65, 0.1);
-      --warn: #b06d1a;
+      --green: #1f7a53;
+      --red: #c93b2b;
+      --danger: #c93b2b;
+      --danger-bg: rgba(201, 59, 43, 0.08);
+      --ok: #1f7a53;
+      --ok-bg: rgba(31, 122, 83, 0.08);
       --radius: 3px;
       --radius-sm: 2px;
       --shadow: none;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #141413;
-        --surface: #1c1c1a;
-        --surface-alt: #252522;
-        --text: #f3f2ed;
-        --muted: #9b9990;
-        --border: #30302b;
-        --accent: #f3f2ed;
-        --accent-hover: #dcdad0;
-        --accent-ink: #141413;
-        --price: #e06b50;
-        --danger: #ff5a4f;
-        --danger-bg: rgba(255, 90, 79, 0.14);
-        --ok: #5ec28a;
-        --ok-bg: rgba(94, 194, 138, 0.14);
-        --warn: #e0a448;
-        --shadow: none;
-      }
     }
 
     * {
@@ -137,34 +115,49 @@
       box-shadow: var(--shadow);
     }
 
-    .budget-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
+    .balance-card {
+      position: relative;
+      padding: 28px 18px 20px;
+      text-align: center;
     }
 
-    .label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+    .reset-corner-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 13px;
+      padding: 4px 8px;
+      min-height: 30px;
     }
 
     .remaining {
-      font-size: 48px;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 50px;
       font-weight: 500;
       letter-spacing: -0.025em;
       line-height: 1.08;
       font-variant-numeric: tabular-nums;
-      color: var(--price);
-      margin: 4px 0 12px;
+      color: var(--green);
+      text-align: center;
+      padding: 6px 0;
+      margin: 4px 0 14px;
+      cursor: pointer;
+      user-select: none;
       word-break: break-word;
+      transition: color 0.18s ease, opacity 0.12s ease;
     }
 
+    .remaining:active {
+      opacity: 0.7;
+    }
+
+    .remaining.is-spent,
     .remaining.negative {
-      color: var(--danger);
+      color: var(--red);
     }
 
     .progress-track {
@@ -172,31 +165,19 @@
       border-radius: 0;
       background: var(--surface-alt);
       overflow: hidden;
-      margin-bottom: 10px;
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: var(--price);
+      background: var(--green);
       border-radius: 0;
       transition: width 0.2s ease, background 0.2s ease;
     }
 
-    .progress-fill.warn {
-      background: var(--warn);
-    }
-
+    .progress-fill.is-spent,
     .progress-fill.over {
-      background: var(--danger);
-    }
-
-    .budget-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
+      background: var(--red);
     }
 
     .form-grid {
@@ -392,7 +373,7 @@
     .expense-amount {
       font-size: 16px;
       font-weight: 500;
-      color: var(--price);
+      color: var(--red);
       font-variant-numeric: tabular-nums;
     }
 
@@ -488,18 +469,11 @@
     </nav>
 
     <section id="panel-main" class="panel active" role="tabpanel" aria-labelledby="tab-main">
-      <div class="card">
-        <div class="budget-header">
-          <span class="label">Remaining Budget</span>
-          <button id="reset-period-btn" class="btn btn-ghost" type="button">Reset</button>
-        </div>
-        <div id="remaining-amount" class="remaining">$2,000.00</div>
+      <div class="card balance-card">
+        <button id="reset-period-btn" class="btn btn-ghost reset-corner-btn" type="button">Reset</button>
+        <button id="remaining-amount" class="remaining" type="button" aria-label="Tap to switch between remaining budget and total spent">$2,000.00</button>
         <div class="progress-track" aria-hidden="true">
           <div id="progress-fill" class="progress-fill"></div>
-        </div>
-        <div class="budget-meta">
-          <span id="spent-summary">$0.00 spent</span>
-          <span id="budget-summary">of $2,000.00</span>
         </div>
       </div>
 
@@ -589,8 +563,6 @@
         panelSettings: document.getElementById("panel-settings"),
         remainingAmount: document.getElementById("remaining-amount"),
         progressFill: document.getElementById("progress-fill"),
-        spentSummary: document.getElementById("spent-summary"),
-        budgetSummary: document.getElementById("budget-summary"),
         resetPeriodBtn: document.getElementById("reset-period-btn"),
         expenseForm: document.getElementById("expense-form"),
         expenseName: document.getElementById("expense-name"),
@@ -652,6 +624,7 @@
       }
 
       let state = loadState();
+      let showSpent = false;
 
       function saveState() {
         try {
@@ -728,16 +701,16 @@
         const spentCents = state.expenses.reduce((sum, item) => sum + item.amountCents, 0);
         const remainingCents = state.budgetCents - spentCents;
 
-        els.remainingAmount.textContent = formatCents(remainingCents);
-        els.remainingAmount.classList.toggle("negative", remainingCents < 0);
+        els.remainingAmount.textContent = showSpent
+          ? formatCents(spentCents)
+          : formatCents(remainingCents);
+        els.remainingAmount.classList.toggle("is-spent", showSpent);
+        els.remainingAmount.classList.toggle("negative", !showSpent && remainingCents < 0);
 
         const pct = state.budgetCents > 0 ? Math.min(100, Math.max(0, (spentCents / state.budgetCents) * 100)) : 100;
         els.progressFill.style.width = pct + "%";
-        els.progressFill.classList.toggle("over", remainingCents < 0);
-        els.progressFill.classList.toggle("warn", remainingCents >= 0 && pct >= 85);
-
-        els.spentSummary.textContent = formatCents(spentCents) + " spent";
-        els.budgetSummary.textContent = "of " + formatCents(state.budgetCents);
+        els.progressFill.classList.toggle("is-spent", showSpent);
+        els.progressFill.classList.toggle("over", !showSpent && remainingCents < 0);
 
         const count = state.expenses.length;
         els.expenseCount.textContent = count === 1 ? "1 item" : count + " items";
@@ -918,6 +891,10 @@
 
       els.tabMain.addEventListener("click", () => switchTab("main"));
       els.tabSettings.addEventListener("click", () => switchTab("settings"));
+      els.remainingAmount.addEventListener("click", () => {
+        showSpent = !showSpent;
+        render();
+      });
 
       els.expenseForm.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -963,6 +940,7 @@
         );
         if (!ok) return;
         state.expenses = [];
+        showSpent = false;
         saveState();
         render();
       });
@@ -1037,6 +1015,7 @@
         const ok = confirm("Clear all saved expenses and reset settings to defaults?");
         if (!ok) return;
         state = createDefaultState();
+        showSpent = false;
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch {}
