@@ -496,7 +496,7 @@
         <form id="expense-form" class="form-grid" novalidate>
           <div class="field-row">
             <input id="expense-name" type="text" placeholder="Expense" aria-label="Expense" autocomplete="off" required>
-            <input id="expense-price" type="text" inputmode="decimal" placeholder="$0.00" aria-label="Price" autocomplete="off" required>
+            <input id="expense-price" type="text" inputmode="decimal" enterkeyhint="done" placeholder="$0.00" aria-label="Price" autocomplete="off" required>
           </div>
           <button class="btn btn-primary" type="submit">Add Expense</button>
           <div id="form-status" class="status-msg" role="status" aria-live="polite"></div>
@@ -935,7 +935,11 @@
 
         els.expenseName.value = "";
         els.expensePrice.value = "";
-        els.expenseName.focus();
+        els.expenseName.blur();
+        els.expensePrice.blur();
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
       });
 
       els.resetPeriodBtn.addEventListener("click", () => {
@@ -966,6 +970,7 @@
         saveState();
         render();
         els.configBudget.value = formatInputCents(cents);
+        els.configBudget.blur();
         showStatus(els.budgetStatus, "Starting budget updated to " + formatCents(cents) + ".", false);
       });
 
