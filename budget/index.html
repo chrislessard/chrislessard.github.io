@@ -14,24 +14,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fbfbfb;
+      --bg: #fafafa;
       --surface: #ffffff;
-      --surface-alt: #f6f6f6;
+      --surface-alt: #f4f4f4;
+      --surface-hover: #ebebeb;
       --text: #1b1b1b;
-      --muted: #848484;
-      --border: #eeeeee;
-      --accent: #1b1b1b;
-      --accent-hover: #363636;
-      --accent-ink: #ffffff;
+      --muted: #8c8c8c;
+      --line: #ebebeb;
+      --line-focus: #b5b5b5;
       --green: #1f7a53;
       --red: #c93b2b;
       --danger: #c93b2b;
-      --danger-bg: rgba(201, 59, 43, 0.08);
+      --danger-bg: #fdf5f4;
+      --danger-hover: #fae8e6;
       --ok: #1f7a53;
-      --ok-bg: rgba(31, 122, 83, 0.08);
-      --radius: 3px;
+      --ok-bg: #f3faf6;
+      --radius: 2px;
       --radius-sm: 2px;
-      --shadow: none;
     }
 
     * {
@@ -69,16 +68,16 @@
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 3px;
-      border-radius: var(--radius);
+      background: transparent;
+      border-bottom: 1px solid var(--line);
       flex: 1;
     }
 
     .tab-btn {
       appearance: none;
       border: 0;
+      border-bottom: 1.5px solid transparent;
+      margin-bottom: -1px;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
@@ -86,16 +85,15 @@
       font-weight: 500;
       letter-spacing: 0.01em;
       padding: 10px 12px;
-      border-radius: var(--radius-sm);
       cursor: pointer;
-      min-height: 40px;
-      transition: background 0.15s, color 0.15s;
+      min-height: 42px;
+      transition: color 0.15s, border-color 0.15s;
     }
 
     .tab-btn.active {
-      background: var(--surface);
+      background: transparent;
       color: var(--text);
-      border: 1px solid var(--border);
+      border-bottom-color: var(--line-focus);
     }
 
     .panel {
@@ -108,11 +106,10 @@
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 0;
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 20px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow);
     }
 
     .balance-card {
@@ -208,65 +205,80 @@
       font-family: inherit;
       font-size: 16px;
       color: var(--text);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 11px 13px;
-      min-height: 46px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      padding: 10px 2px;
+      min-height: 44px;
       outline: none;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.15s;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #b8b8b8;
     }
 
     input:focus,
     textarea:focus {
-      border-color: var(--text);
-      background: var(--surface);
+      border-bottom-color: var(--line-focus);
+      background: transparent;
     }
 
     textarea {
       min-height: 110px;
       resize: vertical;
-      line-height: 1.4;
+      line-height: 1.45;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 16px;
+      border-top: 1px solid var(--line);
+      padding: 10px 2px;
+    }
+
+    textarea:focus {
+      border-top-color: var(--line-focus);
     }
 
     .btn {
       appearance: none;
-      border: 1px solid transparent;
+      border: 0;
       border-radius: var(--radius-sm);
       font-family: inherit;
       font-size: 15px;
       font-weight: 500;
       letter-spacing: 0.02em;
       padding: 12px 16px;
-      min-height: 46px;
+      min-height: 44px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: var(--accent-ink);
+      background: var(--surface-alt);
+      color: var(--text);
       width: 100%;
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
+      background: var(--surface-hover);
     }
 
     .btn-secondary {
-      background: var(--surface-alt);
-      border-color: var(--border);
-      color: var(--text);
+      background: transparent;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      color: var(--muted);
     }
 
     .btn-secondary:hover {
-      border-color: var(--text);
+      color: var(--text);
+      border-bottom-color: var(--line-focus);
+      background: var(--bg);
     }
 
     .btn-ghost {
@@ -284,9 +296,12 @@
 
     .btn-danger {
       background: var(--danger-bg);
-      border-color: rgba(184, 29, 19, 0.25);
       color: var(--danger);
       width: 100%;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
     }
 
     .btn-row {
@@ -332,7 +347,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 0;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--line);
     }
 
     .expense-item:first-child {
@@ -454,7 +469,7 @@
 
     .divider {
       height: 1px;
-      background: var(--border);
+      background: var(--line);
       margin: 16px 0;
     }
   </style>
