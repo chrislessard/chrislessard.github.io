@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Budget">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <title>Budget</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-alt: #f0f0f4;
+      --text: #111114;
+      --muted: #666670;
+      --border: #e3e3e8;
+      --accent: #007aff;
+      --accent-hover: #0066d6;
+      --danger: #d93025;
+      --danger-bg: rgba(217, 48, 37, 0.1);
+      --ok: #1e8e3e;
+      --ok-bg: rgba(30, 142, 62, 0.12);
+      --warn: #b26a00;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111113;
+        --surface: #1c1c20;
+        --surface-alt: #26262c;
+        --text: #f5f5f7;
+        --muted: #9a9aa6;
+        --border: #2e2e36;
+        --accent: #0a84ff;
+        --accent-hover: #409cff;
+        --danger: #ff453a;
+        --danger-bg: rgba(255, 69, 58, 0.16);
+        --ok: #30d158;
+        --ok-bg: rgba(48, 209, 88, 0.16);
+        --warn: #ffd60a;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      flex: 1;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      min-height: 40px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .budget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .remaining {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0 10px;
+      word-break: break-word;
+    }
+
+    .remaining.negative {
+      color: var(--danger);
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .progress-fill.warn {
+      background: var(--warn);
+    }
+
+    .progress-fill.over {
+      background: var(--danger);
+    }
+
+    .budget-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 10px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: 46px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 16px;
+      min-height: 46px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, background 0.15s, transform 0.05s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 6px 10px;
+      min-height: 34px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .count-pill {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .expense-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .expense-item:first-child {
+      border-top: 0;
+      padding-top: 4px;
+    }
+
+    .expense-item:last-child {
+      padding-bottom: 2px;
+    }
+
+    .expense-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .expense-name {
+      font-size: 16px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .expense-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .expense-amount {
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delete-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .delete-btn:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      padding: 20px 8px;
+      margin: 0;
+    }
+
+    .help-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 6px 0 12px;
+      line-height: 1.45;
+    }
+
+    .help-text code {
+      background: var(--surface-alt);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    .status-msg {
+      display: none;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-msg.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .status-msg.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <nav class="topbar" aria-label="Primary">
+      <div class="tabs" role="tablist">
+        <button id="tab-main" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-main" type="button">Budget</button>
+        <button id="tab-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings" type="button">Settings</button>
+      </div>
+    </nav>
+
+    <section id="panel-main" class="panel active" role="tabpanel" aria-labelledby="tab-main">
+      <div class="card">
+        <div class="budget-header">
+          <span class="label">Remaining Budget</span>
+          <button id="reset-period-btn" class="btn btn-ghost" type="button">Reset</button>
+        </div>
+        <div id="remaining-amount" class="remaining">$2,000.00</div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="budget-meta">
+          <span id="spent-summary">$0.00 spent</span>
+          <span id="budget-summary">of $2,000.00</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <form id="expense-form" class="form-grid" novalidate>
+          <div class="field-row">
+            <div>
+              <label class="field-label" for="expense-name">Expense</label>
+              <input id="expense-name" type="text" placeholder="Coffee, groceries..." autocomplete="off" required>
+            </div>
+            <div>
+              <label class="field-label" for="expense-price">Price</label>
+              <input id="expense-price" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" required>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit">Add Expense</button>
+          <div id="form-status" class="status-msg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Expenses</h2>
+          <span id="expense-count" class="count-pill">0 items</span>
+        </div>
+        <ul id="expense-list" class="expense-list"></ul>
+        <p id="empty-state" class="empty-state">No expenses yet. Add your first spend above.</p>
+      </div>
+    </section>
+
+    <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings">
+      <div class="card">
+        <h2 class="section-title">Starting Budget</h2>
+        <p class="help-text">System default is $2,000.00. Changing this updates your remaining budget immediately.</p>
+        <form id="budget-config-form" class="form-grid" novalidate>
+          <div>
+            <label class="field-label" for="config-budget">Budget Amount ($)</label>
+            <input id="config-budget" type="text" inputmode="decimal" placeholder="2000" autocomplete="off">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">Save Budget</button>
+            <button id="restore-default-budget-btn" class="btn btn-secondary" type="button">Default ($2,000)</button>
+          </div>
+          <div id="budget-status" class="status-msg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Import Expenses (CSV)</h2>
+        <p class="help-text">
+          Add multiple lines using <code>name,price</code> or <code>name,price,date</code> (headers optional).
+          Example: <code>Coffee,4.75</code>
+        </p>
+
+        <input id="csv-file-input" class="file-input-hidden" type="file" accept=".csv,text/csv,text/plain">
+        <button id="csv-file-btn" class="btn btn-secondary" style="width: 100%;" type="button">Upload CSV File</button>
+
+        <div class="divider"></div>
+
+        <label class="field-label" for="csv-textarea">Or Paste Raw CSV</label>
+        <textarea id="csv-textarea" placeholder="Coffee, 4.75&#10;Groceries, 86.20, 2026-12-10"></textarea>
+        <div class="btn-row" style="margin-top: 10px;">
+          <button id="paste-clipboard-btn" class="btn btn-secondary" type="button">Paste Clipboard</button>
+          <button id="import-text-btn" class="btn btn-primary" type="button">Import Lines</button>
+        </div>
+        <div id="import-status" class="status-msg" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Danger Zone</h2>
+        <p class="help-text">Deletes all expenses and resets your starting budget back to the $2,000.00 default.</p>
+        <button id="clear-all-btn" class="btn btn-danger" type="button">Clear All Data</button>
+        <div id="clear-status" class="status-msg" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "budget_tracker_v1";
+      const DEFAULT_BUDGET_CENTS = 200000;
+
+      const els = {
+        tabMain: document.getElementById("tab-main"),
+        tabSettings: document.getElementById("tab-settings"),
+        panelMain: document.getElementById("panel-main"),
+        panelSettings: document.getElementById("panel-settings"),
+        remainingAmount: document.getElementById("remaining-amount"),
+        progressFill: document.getElementById("progress-fill"),
+        spentSummary: document.getElementById("spent-summary"),
+        budgetSummary: document.getElementById("budget-summary"),
+        resetPeriodBtn: document.getElementById("reset-period-btn"),
+        expenseForm: document.getElementById("expense-form"),
+        expenseName: document.getElementById("expense-name"),
+        expensePrice: document.getElementById("expense-price"),
+        formStatus: document.getElementById("form-status"),
+        expenseCount: document.getElementById("expense-count"),
+        expenseList: document.getElementById("expense-list"),
+        emptyState: document.getElementById("empty-state"),
+        budgetConfigForm: document.getElementById("budget-config-form"),
+        configBudget: document.getElementById("config-budget"),
+        restoreDefaultBudgetBtn: document.getElementById("restore-default-budget-btn"),
+        budgetStatus: document.getElementById("budget-status"),
+        csvFileInput: document.getElementById("csv-file-input"),
+        csvFileBtn: document.getElementById("csv-file-btn"),
+        csvTextarea: document.getElementById("csv-textarea"),
+        pasteClipboardBtn: document.getElementById("paste-clipboard-btn"),
+        importTextBtn: document.getElementById("import-text-btn"),
+        importStatus: document.getElementById("import-status"),
+        clearAllBtn: document.getElementById("clear-all-btn"),
+        clearStatus: document.getElementById("clear-status")
+      };
+
+      const currencyFmt = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD"
+      });
+
+      const dateFmt = new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+
+      function createDefaultState() {
+        return {
+          budgetCents: DEFAULT_BUDGET_CENTS,
+          expenses: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const budgetCents = Number.isInteger(parsed.budgetCents) && parsed.budgetCents > 0
+            ? parsed.budgetCents
+            : DEFAULT_BUDGET_CENTS;
+          const expenses = Array.isArray(parsed.expenses)
+            ? parsed.expenses.filter(
+                (e) => e && typeof e.name === "string" && Number.isInteger(e.amountCents) && e.amountCents > 0
+              )
+            : [];
+          return { budgetCents, expenses };
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showStatus(els.formStatus, "Could not save to browser storage.", true);
+        }
+      }
+
+      function formatCents(cents) {
+        return currencyFmt.format(cents / 100);
+      }
+
+      function formatInputCents(cents) {
+        return (cents / 100).toFixed(2).replace(/\.00$/, "");
+      }
+
+      function parsePriceToCents(raw) {
+        if (typeof raw !== "string") return null;
+        let cleaned = raw.trim().replace(/[$\s]/g, "");
+        if (!cleaned) return null;
+
+        // Support decimal comma like "12,50" when no dot is present
+        if (cleaned.includes(",") && !cleaned.includes(".") && /,\d{1,2}$/.test(cleaned)) {
+          cleaned = cleaned.replace(",", ".");
+        } else {
+          cleaned = cleaned.replace(/,/g, "");
+        }
+
+        if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+        const cents = Math.round(Number(cleaned) * 100);
+        return cents > 0 ? cents : null;
+      }
+
+      function generateId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function showStatus(el, text, isError) {
+        el.textContent = text;
+        el.className = "status-msg show " + (isError ? "err" : "ok");
+      }
+
+      function clearStatus(el) {
+        el.textContent = "";
+        el.className = "status-msg";
+      }
+
+      function formatExpenseDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return dateFmt.format(d);
+      }
+
+      function switchTab(tab) {
+        const isMain = tab === "main";
+        els.tabMain.classList.toggle("active", isMain);
+        els.tabMain.setAttribute("aria-selected", String(isMain));
+        els.panelMain.classList.toggle("active", isMain);
+
+        els.tabSettings.classList.toggle("active", !isMain);
+        els.tabSettings.setAttribute("aria-selected", String(!isMain));
+        els.panelSettings.classList.toggle("active", !isMain);
+
+        if (!isMain) {
+          els.configBudget.value = formatInputCents(state.budgetCents);
+        }
+      }
+
+      function render() {
+        const spentCents = state.expenses.reduce((sum, item) => sum + item.amountCents, 0);
+        const remainingCents = state.budgetCents - spentCents;
+
+        els.remainingAmount.textContent = formatCents(remainingCents);
+        els.remainingAmount.classList.toggle("negative", remainingCents < 0);
+
+        const pct = state.budgetCents > 0 ? Math.min(100, Math.max(0, (spentCents / state.budgetCents) * 100)) : 100;
+        els.progressFill.style.width = pct + "%";
+        els.progressFill.classList.toggle("over", remainingCents < 0);
+        els.progressFill.classList.toggle("warn", remainingCents >= 0 && pct >= 85);
+
+        els.spentSummary.textContent = formatCents(spentCents) + " spent";
+        els.budgetSummary.textContent = "of " + formatCents(state.budgetCents);
+
+        const count = state.expenses.length;
+        els.expenseCount.textContent = count === 1 ? "1 item" : count + " items";
+        els.emptyState.style.display = count === 0 ? "block" : "none";
+
+        els.expenseList.innerHTML = "";
+        for (const item of state.expenses) {
+          const li = document.createElement("li");
+          li.className = "expense-item";
+
+          const info = document.createElement("div");
+          info.className = "expense-info";
+
+          const name = document.createElement("div");
+          name.className = "expense-name";
+          name.textContent = item.name;
+
+          const date = document.createElement("div");
+          date.className = "expense-date";
+          date.textContent = formatExpenseDate(item.createdAt);
+
+          info.append(name, date);
+
+          const right = document.createElement("div");
+          right.className = "expense-right";
+
+          const amount = document.createElement("span");
+          amount.className = "expense-amount";
+          amount.textContent = "-" + formatCents(item.amountCents);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "delete-btn";
+          delBtn.setAttribute("aria-label", "Delete " + item.name);
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            if (!confirm('Delete "' + item.name + '" (' + formatCents(item.amountCents) + ")?")) return;
+            state.expenses = state.expenses.filter((e) => e.id !== item.id);
+            saveState();
+            render();
+          });
+
+          right.append(amount, delBtn);
+          li.append(info, right);
+          els.expenseList.appendChild(li);
+        }
+      }
+
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\n") {
+            row.push(field.trim());
+            if (row.some((cell) => cell.length > 0)) rows.push(row);
+            row = [];
+            field = "";
+          } else if (ch !== "\r") {
+            field += ch;
+          }
+        }
+
+        row.push(field.trim());
+        if (row.some((cell) => cell.length > 0)) rows.push(row);
+        return rows;
+      }
+
+      function parseOptionalDate(raw) {
+        if (!raw) return null;
+        const trimmed = raw.trim();
+        if (!trimmed) return null;
+        // Treat bare YYYY-MM-DD as local midday so timezone offsets do not shift the calendar day
+        const isoDateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+        if (isoDateOnly) {
+          const d = new Date(Number(isoDateOnly[1]), Number(isoDateOnly[2]) - 1, Number(isoDateOnly[3]), 12, 0, 0);
+          return Number.isNaN(d.getTime()) ? null : d.toISOString();
+        }
+        const d = new Date(trimmed);
+        return Number.isNaN(d.getTime()) ? null : d.toISOString();
+      }
+
+      function isHeaderRow(cells) {
+        if (cells.length < 2) return false;
+        const headerWords = /^(name|item|expense|description|merchant|title|price|amount|cost|total|date|time)$/i;
+        return cells.some((c) => headerWords.test(c)) && cells.every((c) => parsePriceToCents(c) === null);
+      }
+
+      function importCsvContent(rawText) {
+        clearStatus(els.importStatus);
+        const rows = parseCsvRows(rawText);
+        if (rows.length === 0) {
+          showStatus(els.importStatus, "No CSV rows found to import.", true);
+          return;
+        }
+
+        const startIdx = isHeaderRow(rows[0]) ? 1 : 0;
+        const imported = [];
+        const badRows = [];
+
+        for (let i = startIdx; i < rows.length; i++) {
+          const cells = rows[i];
+          if (cells.length < 2) {
+            badRows.push(i + 1);
+            continue;
+          }
+
+          let name = cells[0];
+          let amountCents = parsePriceToCents(cells[1]);
+          let createdAt = cells[2] ? parseOptionalDate(cells[2]) : null;
+
+          // Also allow date,name,price format if column 2 is not a price and column 3 is
+          if (amountCents === null && cells.length >= 3) {
+            const altCents = parsePriceToCents(cells[2]);
+            const altDate = parseOptionalDate(cells[0]);
+            if (altCents !== null && altDate !== null && cells[1]) {
+              name = cells[1];
+              amountCents = altCents;
+              createdAt = altDate;
+            }
+          }
+
+          if (!name || amountCents === null) {
+            badRows.push(i + 1);
+            continue;
+          }
+
+          imported.push({
+            id: generateId(),
+            name,
+            amountCents,
+            createdAt: createdAt || new Date().toISOString()
+          });
+        }
+
+        if (imported.length === 0) {
+          showStatus(
+            els.importStatus,
+            "Could not import any rows. Expected format: name,price (or name,price,date).",
+            true
+          );
+          return;
+        }
+
+        // Prepend newest imported items so they appear at the top
+        state.expenses = [...imported.reverse(), ...state.expenses];
+        saveState();
+        render();
+
+        const skippedNote = badRows.length > 0
+          ? " Skipped invalid row(s): " + badRows.slice(0, 5).join(", ") + (badRows.length > 5 ? "..." : "") + "."
+          : "";
+        showStatus(
+          els.importStatus,
+          "Imported " + imported.length + (imported.length === 1 ? " expense." : " expenses.") + skippedNote,
+          false
+        );
+      }
+
+      els.tabMain.addEventListener("click", () => switchTab("main"));
+      els.tabSettings.addEventListener("click", () => switchTab("settings"));
+
+      els.expenseForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearStatus(els.formStatus);
+
+        const name = els.expenseName.value.trim();
+        const amountCents = parsePriceToCents(els.expensePrice.value);
+
+        if (!name) {
+          showStatus(els.formStatus, "Enter an expense name.", true);
+          els.expenseName.focus();
+          return;
+        }
+        if (amountCents === null) {
+          showStatus(els.formStatus, "Enter a valid price greater than 0.", true);
+          els.expensePrice.focus();
+          return;
+        }
+
+        state.expenses.unshift({
+          id: generateId(),
+          name,
+          amountCents,
+          createdAt: new Date().toISOString()
+        });
+
+        saveState();
+        render();
+
+        els.expenseName.value = "";
+        els.expensePrice.value = "";
+        els.expenseName.focus();
+      });
+
+      els.resetPeriodBtn.addEventListener("click", () => {
+        if (state.expenses.length === 0) return;
+        const ok = confirm(
+          "Reset this period? This clears all " +
+            state.expenses.length +
+            " expense(s) and restores your " +
+            formatCents(state.budgetCents) +
+            " budget."
+        );
+        if (!ok) return;
+        state.expenses = [];
+        saveState();
+        render();
+      });
+
+      els.budgetConfigForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearStatus(els.budgetStatus);
+        const cents = parsePriceToCents(els.configBudget.value);
+        if (cents === null) {
+          showStatus(els.budgetStatus, "Enter a valid budget amount greater than 0.", true);
+          return;
+        }
+        state.budgetCents = cents;
+        saveState();
+        render();
+        els.configBudget.value = formatInputCents(cents);
+        showStatus(els.budgetStatus, "Starting budget updated to " + formatCents(cents) + ".", false);
+      });
+
+      els.restoreDefaultBudgetBtn.addEventListener("click", () => {
+        state.budgetCents = DEFAULT_BUDGET_CENTS;
+        saveState();
+        render();
+        els.configBudget.value = formatInputCents(DEFAULT_BUDGET_CENTS);
+        showStatus(els.budgetStatus, "Starting budget restored to $2,000.00.", false);
+      });
+
+      els.csvFileBtn.addEventListener("click", () => {
+        els.csvFileInput.value = "";
+        els.csvFileInput.click();
+      });
+
+      els.csvFileInput.addEventListener("change", () => {
+        const file = els.csvFileInput.files && els.csvFileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => importCsvContent(String(reader.result || ""));
+        reader.onerror = () => showStatus(els.importStatus, "Could not read that file.", true);
+        reader.readAsText(file);
+      });
+
+      els.pasteClipboardBtn.addEventListener("click", async () => {
+        clearStatus(els.importStatus);
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+          showStatus(els.importStatus, "Tap inside the box above and paste manually.", true);
+          els.csvTextarea.focus();
+          return;
+        }
+        try {
+          const text = await navigator.clipboard.readText();
+          if (!text.trim()) {
+            showStatus(els.importStatus, "Your clipboard is empty.", true);
+            return;
+          }
+          els.csvTextarea.value = text;
+          showStatus(els.importStatus, 'Pasted from clipboard. Tap "Import Lines" to add.', false);
+        } catch {
+          showStatus(els.importStatus, "Clipboard access blocked. Paste directly into the text box.", true);
+          els.csvTextarea.focus();
+        }
+      });
+
+      els.importTextBtn.addEventListener("click", () => {
+        const raw = els.csvTextarea.value;
+        importCsvContent(raw);
+        if (els.importStatus.classList.contains("ok")) {
+          els.csvTextarea.value = "";
+        }
+      });
+
+      els.clearAllBtn.addEventListener("click", () => {
+        const ok = confirm("Clear all saved expenses and reset settings to defaults?");
+        if (!ok) return;
+        state = createDefaultState();
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {}
+        els.configBudget.value = formatInputCents(DEFAULT_BUDGET_CENTS);
+        els.csvTextarea.value = "";
+        clearStatus(els.budgetStatus);
+        clearStatus(els.importStatus);
+        render();
+        showStatus(els.clearStatus, "All data cleared and defaults restored.", false);
+      });
+
+      els.configBudget.value = formatInputCents(state.budgetCents);
+      render();
+    })();
+  </script>
+</body>
+</html>
