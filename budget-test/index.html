@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Budget Test">
+  <meta name="theme-color" content="#ffffff">
+  <title>Budget Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f5f5f5;
+      --surface-hover: #ececec;
+      --text: #1b1b1b;
+      --muted: #8c8c8c;
+      --line: #ebebeb;
+      --line-focus: #b5b5b5;
+      --green: #1f7a53;
+      --red: #c93b2b;
+      --danger: #c93b2b;
+      --danger-bg: #fdf5f4;
+      --danger-hover: #fae8e6;
+      --ok: #1f7a53;
+      --ok-bg: #f3faf6;
+      --radius: 2px;
+      --radius-sm: 2px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Jost", "Avenir Next", "Avenir", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: transparent;
+      border-bottom: 1px solid var(--line);
+      flex: 1;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 0;
+      border-bottom: 1.5px solid transparent;
+      margin-bottom: -1px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      padding: 10px 12px;
+      cursor: pointer;
+      min-height: 42px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: transparent;
+      color: var(--text);
+      border-bottom-color: var(--line-focus);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 0;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .balance-card {
+      position: relative;
+      padding: 28px 18px 20px;
+      text-align: center;
+    }
+
+    .reset-corner-btn {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 13px;
+      padding: 4px 8px;
+      min-height: 30px;
+    }
+
+    .remaining {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+      font-size: 50px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      color: var(--green);
+      text-align: center;
+      padding: 6px 0;
+      margin: 4px 0 14px;
+      cursor: pointer;
+      user-select: none;
+      word-break: break-word;
+      transition: color 0.18s ease, opacity 0.12s ease;
+    }
+
+    .remaining:active {
+      opacity: 0.7;
+    }
+
+    .remaining.is-spent,
+    .remaining.negative {
+      color: var(--red);
+    }
+
+    .progress-track {
+      height: 4px;
+      border-radius: 0;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      border-radius: 0;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .progress-fill.is-spent,
+    .progress-fill.over {
+      background: var(--red);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 10px;
+    }
+
+    .price-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sign-toggle-btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .sign-toggle-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .sign-toggle-btn.is-reimbursement {
+      background: var(--ok-bg);
+      color: var(--green);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      padding: 10px 2px;
+      min-height: 44px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #b8b8b8;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-bottom-color: var(--line-focus);
+      background: transparent;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      border-top: 1px solid var(--line);
+      padding: 10px 2px;
+    }
+
+    textarea:focus {
+      border-top-color: var(--line-focus);
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 12px 16px;
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      color: var(--muted);
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-bottom-color: var(--line-focus);
+      background: var(--bg);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 6px 10px;
+      min-height: 34px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      width: 100%;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .count-pill {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .expense-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .expense-item:first-child {
+      border-top: 0;
+      padding-top: 4px;
+    }
+
+    .expense-item:last-child {
+      padding-bottom: 2px;
+    }
+
+    .expense-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .expense-name {
+      font-size: 16px;
+      font-weight: 400;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .expense-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .expense-amount {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--red);
+      font-variant-numeric: tabular-nums;
+      padding: 6px;
+      margin: -6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.12s;
+    }
+
+    .expense-amount:hover {
+      background: var(--surface-alt);
+    }
+
+    .expense-amount:active {
+      opacity: 0.65;
+    }
+
+    .expense-amount.is-reimbursement {
+      color: var(--green);
+    }
+
+    .inline-edit-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-sign-btn {
+      width: 30px;
+      height: 30px;
+      color: var(--red);
+      background: var(--danger-bg);
+    }
+
+    .inline-sign-btn:hover {
+      background: var(--danger-hover);
+      color: var(--red);
+    }
+
+    .inline-sign-btn.is-reimbursement {
+      background: var(--ok-bg);
+      color: var(--green);
+    }
+
+    input.expense-amount-input {
+      width: 82px;
+      min-height: 34px;
+      padding: 4px 2px;
+      font-size: 16px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      border-bottom: 1px solid var(--line-focus);
+    }
+
+    .delete-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .delete-btn:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      padding: 20px 8px;
+      margin: 0;
+    }
+
+    .help-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 6px 0 12px;
+      line-height: 1.45;
+    }
+
+    .help-text code {
+      background: var(--surface-alt);
+      padding: 2px 5px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .status-msg {
+      display: none;
+      font-size: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-msg.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .status-msg.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 16px 0;
+    }
+    .category-label { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; overflow-wrap: anywhere; }
+    #categories .progress-track { margin-top: 5px; }
+    #sync-button { width: 100%; }
+    #sync-summary { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <nav class="topbar" aria-label="Primary">
+      <div class="tabs" role="tablist">
+        <button id="tab-main" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-main" type="button">Budget Test</button>
+        <button id="tab-insights" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-insights" type="button">Insights</button>
+        <button id="tab-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings" type="button">Settings</button>
+      </div>
+    </nav>
+
+    <section id="panel-main" class="panel active" role="tabpanel" aria-labelledby="tab-main">
+      <div class="card balance-card">
+        <button id="reset-period-btn" class="btn btn-ghost reset-corner-btn" type="button">Reset</button>
+        <button id="remaining-amount" class="remaining" type="button" aria-label="Tap to switch between remaining budget and total spent">$2,000.00</button>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <form id="expense-form" class="form-grid" novalidate>
+          <div class="field-row">
+            <input id="expense-name" type="text" placeholder="Expense" aria-label="Expense" autocomplete="off">
+            <div class="price-field">
+              <button id="expense-sign-btn" class="sign-toggle-btn" type="button" aria-label="Toggle reimbursement" aria-pressed="false">±</button>
+              <input id="expense-price" type="text" inputmode="decimal" enterkeyhint="done" placeholder="$0.00" aria-label="Price" autocomplete="off" required>
+            </div>
+          </div>
+          <button id="expense-submit-btn" class="btn btn-primary" type="submit">Add Expense</button>
+          <div id="form-status" class="status-msg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Expenses</h2>
+          <span id="expense-count" class="count-pill">0 items</span>
+        </div>
+        <ul id="expense-list" class="expense-list"></ul>
+        <p id="empty-state" class="empty-state">No expenses yet. Add your first spend above.</p>
+      </div>
+    </section>
+
+    <section id="panel-insights" class="panel" role="tabpanel" aria-labelledby="tab-insights">
+      <div class="card">
+        <h2 class="section-title">Spending by category</h2>
+        <p class="help-text">Current period · Net of reimbursements</p>
+        <div id="categories"></div>
+      </div>
+    </section>
+
+    <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings">
+      <div class="card">
+        <h2 class="section-title">Sync</h2>
+        <p id="sync-summary" class="help-text"></p>
+        <button type="button" class="btn btn-primary" id="sync-button">Sync</button>
+        <div class="status-msg" role="status" id="sync-status"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Starting Budget</h2>
+        <p class="help-text">System default is $2,000.00. Changing this updates your remaining budget immediately.</p>
+        <form id="budget-config-form" class="form-grid" novalidate>
+          <div>
+            <label class="field-label" for="config-budget">Budget Amount ($)</label>
+            <input id="config-budget" type="text" inputmode="decimal" placeholder="2000" autocomplete="off">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="submit">Save Budget</button>
+            <button id="restore-default-budget-btn" class="btn btn-secondary" type="button">Default ($2,000)</button>
+          </div>
+          <div id="budget-status" class="status-msg" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Import Expenses (CSV)</h2>
+        <p class="help-text">
+          Add multiple lines using <code>name,price</code> or <code>name,price,date</code> (headers optional).
+          Example: <code>Coffee,4.75</code>
+        </p>
+
+        <input id="csv-file-input" class="file-input-hidden" type="file" accept=".csv,text/csv,text/plain">
+        <button id="csv-file-btn" class="btn btn-secondary" style="width: 100%;" type="button">Upload CSV File</button>
+
+        <div class="divider"></div>
+
+        <label class="field-label" for="csv-textarea">Or Paste Raw CSV</label>
+        <textarea id="csv-textarea" placeholder="Coffee, 4.75&#10;Groceries, 86.20, 2026-12-10"></textarea>
+        <div class="btn-row" style="margin-top: 10px;">
+          <button id="paste-clipboard-btn" class="btn btn-secondary" type="button">Paste Clipboard</button>
+          <button id="import-text-btn" class="btn btn-primary" type="button">Import Lines</button>
+        </div>
+        <div id="import-status" class="status-msg" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Export Expenses (CSV)</h2>
+        <p class="help-text">Copy your expenses as CSV or download a file you can back up or re-import later.</p>
+        <div class="btn-row">
+          <button id="export-clipboard-btn" class="btn btn-secondary" type="button">Copy CSV</button>
+          <button id="export-file-btn" class="btn btn-primary" type="button">Download CSV</button>
+        </div>
+        <div id="export-status" class="status-msg" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Danger Zone</h2>
+        <p class="help-text">Deletes all expenses and resets your starting budget back to the $2,000.00 default.</p>
+        <button id="clear-all-btn" class="btn btn-danger" type="button">Clear All Data</button>
+        <div id="clear-status" class="status-msg" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { change, remove } from './ledger.mjs';
+    import { setupSync, renderInsights } from './sync-ui.js';
+    (() => {
+      const STORAGE_KEY = "budget_test_tracker_v1";
+      const DEFAULT_BUDGET_CENTS = 200000;
+
+      const els = {
+        tabMain: document.getElementById("tab-main"),
+        tabSettings: document.getElementById("tab-settings"),
+        panelMain: document.getElementById("panel-main"),
+        panelSettings: document.getElementById("panel-settings"),
+        remainingAmount: document.getElementById("remaining-amount"),
+        progressFill: document.getElementById("progress-fill"),
+        resetPeriodBtn: document.getElementById("reset-period-btn"),
+        expenseForm: document.getElementById("expense-form"),
+        expenseName: document.getElementById("expense-name"),
+        expenseSignBtn: document.getElementById("expense-sign-btn"),
+        expensePrice: document.getElementById("expense-price"),
+        expenseSubmitBtn: document.getElementById("expense-submit-btn"),
+        formStatus: document.getElementById("form-status"),
+        expenseCount: document.getElementById("expense-count"),
+        expenseList: document.getElementById("expense-list"),
+        emptyState: document.getElementById("empty-state"),
+        budgetConfigForm: document.getElementById("budget-config-form"),
+        configBudget: document.getElementById("config-budget"),
+        restoreDefaultBudgetBtn: document.getElementById("restore-default-budget-btn"),
+        budgetStatus: document.getElementById("budget-status"),
+        csvFileInput: document.getElementById("csv-file-input"),
+        csvFileBtn: document.getElementById("csv-file-btn"),
+        csvTextarea: document.getElementById("csv-textarea"),
+        pasteClipboardBtn: document.getElementById("paste-clipboard-btn"),
+        importTextBtn: document.getElementById("import-text-btn"),
+        importStatus: document.getElementById("import-status"),
+        exportClipboardBtn: document.getElementById("export-clipboard-btn"),
+        exportFileBtn: document.getElementById("export-file-btn"),
+        exportStatus: document.getElementById("export-status"),
+        clearAllBtn: document.getElementById("clear-all-btn"),
+        clearStatus: document.getElementById("clear-status")
+      };
+
+      const currencyFmt = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD"
+      });
+
+      const dateFmt = new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+
+      function createDefaultState() {
+        return {
+          budgetCents: DEFAULT_BUDGET_CENTS,
+          expenses: [],
+          deletedIds: [],
+          budgetSync: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const budgetCents = Number.isInteger(parsed.budgetCents) && parsed.budgetCents > 0
+            ? parsed.budgetCents
+            : DEFAULT_BUDGET_CENTS;
+          const expenses = Array.isArray(parsed.expenses)
+            ? parsed.expenses.filter(
+                (e) => e && typeof e.name === "string" && Number.isInteger(e.amountCents) && e.amountCents !== 0
+              )
+            : [];
+          return { ...createDefaultState(), ...parsed, budgetCents, expenses };
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let showSpent = false;
+      const refreshSync = setupSync(() => state, (next) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        state = next;
+        els.configBudget.value = formatInputCents(state.budgetCents);
+        render();
+      }, showStatus, formatCents);
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showStatus(els.formStatus, "Could not save to browser storage.", true);
+        }
+      }
+
+      function formatCents(cents) {
+        return currencyFmt.format(cents / 100);
+      }
+
+      function formatSignedCents(cents) {
+        return (cents < 0 ? "+" : "-") + formatCents(Math.abs(cents));
+      }
+
+      function formatInputCents(cents) {
+        return (cents / 100).toFixed(2).replace(/\.00$/, "");
+      }
+
+      function parsePriceToCents(raw, { allowNegative = false } = {}) {
+        if (typeof raw !== "string") return null;
+        let cleaned = raw.trim().replace(/[$\s]/g, "").replace(/[\u2212\u2013]/g, "-");
+        if (!cleaned) return null;
+
+        let sign = 1;
+        if (cleaned.startsWith("-")) {
+          if (!allowNegative) return null;
+          sign = -1;
+          cleaned = cleaned.slice(1);
+        } else if (cleaned.startsWith("+")) {
+          cleaned = cleaned.slice(1);
+        }
+
+        // Support decimal comma like "12,50" when no dot is present
+        if (cleaned.includes(",") && !cleaned.includes(".") && /,\d{1,2}$/.test(cleaned)) {
+          cleaned = cleaned.replace(",", ".");
+        } else {
+          cleaned = cleaned.replace(/,/g, "");
+        }
+
+        if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+        const cents = Math.round(Number(cleaned) * 100);
+        return cents > 0 ? cents * sign : null;
+      }
+
+      function updateFormLabels() {
+        const isReimbursement = /^\s*[-−–]/.test(els.expensePrice.value);
+        els.expenseSubmitBtn.textContent = isReimbursement ? "Add Reimbursement" : "Add Expense";
+        els.expenseName.placeholder = isReimbursement ? "Reimbursement" : "Expense";
+        els.expenseSignBtn.classList.toggle("is-reimbursement", isReimbursement);
+        els.expenseSignBtn.setAttribute("aria-pressed", String(isReimbursement));
+      }
+
+      function generateId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function showStatus(el, text, isError) {
+        el.textContent = text;
+        el.className = "status-msg show " + (isError ? "err" : "ok");
+      }
+
+      function clearStatus(el) {
+        el.textContent = "";
+        el.className = "status-msg";
+      }
+
+      function formatExpenseDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        return dateFmt.format(d);
+      }
+
+      function switchTab(tab) {
+        for (const name of ["main", "insights", "settings"]) {
+          const active = name === tab;
+          const button = document.getElementById("tab-" + name);
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-selected", String(active));
+          document.getElementById("panel-" + name).classList.toggle("active", active);
+        }
+        if (tab === "insights") renderInsights(state.expenses, formatCents);
+        if (tab === "settings") els.configBudget.value = formatInputCents(state.budgetCents);
+      }
+
+      function startInlineEdit(item, amountBtn) {
+        let isReimbursement = item.amountCents < 0;
+
+        const wrap = document.createElement("div");
+        wrap.className = "inline-edit-wrap";
+
+        const signBtn = document.createElement("button");
+        signBtn.type = "button";
+        signBtn.className = "sign-toggle-btn inline-sign-btn";
+
+        function syncSignBtn() {
+          signBtn.textContent = isReimbursement ? "+" : "−";
+          signBtn.classList.toggle("is-reimbursement", isReimbursement);
+          signBtn.setAttribute(
+            "aria-label",
+            isReimbursement ? "Switch to expense" : "Switch to reimbursement"
+          );
+        }
+        syncSignBtn();
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "decimal";
+        input.enterKeyHint = "done";
+        input.autocomplete = "off";
+        input.className = "expense-amount-input";
+        input.value = formatInputCents(Math.abs(item.amountCents));
+        input.setAttribute("aria-label", "Edit amount for " + item.name);
+
+        let finished = false;
+        let togglingSign = false;
+
+        function finish(shouldSave) {
+          if (finished) return;
+          finished = true;
+
+          if (shouldSave) {
+            const parsed = parsePriceToCents(input.value, { allowNegative: true });
+            if (parsed !== null) {
+              const newCents = parsed < 0 ? parsed : (isReimbursement ? -parsed : parsed);
+              if (newCents !== item.amountCents) {
+                item.amountCents = newCents;
+                change(item);
+                saveState();
+                render();
+                return;
+              }
+            }
+          }
+
+          if (wrap.parentNode) {
+            wrap.replaceWith(amountBtn);
+          }
+        }
+
+        signBtn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          togglingSign = true;
+        });
+
+        signBtn.addEventListener("pointercancel", () => {
+          togglingSign = false;
+        });
+
+        signBtn.addEventListener("click", () => {
+          isReimbursement = !isReimbursement;
+          syncSignBtn();
+          togglingSign = false;
+          input.focus();
+        });
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            finish(true);
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            finish(false);
+          }
+        });
+
+        input.addEventListener("blur", () => {
+          if (togglingSign) return;
+          finish(true);
+        });
+
+        wrap.append(signBtn, input);
+        amountBtn.replaceWith(wrap);
+        input.focus();
+        try {
+          input.select();
+        } catch {}
+      }
+
+      function render() {
+        refreshSync();
+        if (document.getElementById("panel-insights").classList.contains("active")) {
+          renderInsights(state.expenses, formatCents);
+        }
+        const spentCents = state.expenses.reduce((sum, item) => sum + item.amountCents, 0);
+        const remainingCents = state.budgetCents - spentCents;
+
+        els.remainingAmount.textContent = showSpent
+          ? formatCents(spentCents)
+          : formatCents(remainingCents);
+        els.remainingAmount.classList.toggle("is-spent", showSpent);
+        els.remainingAmount.classList.toggle("negative", !showSpent && remainingCents < 0);
+
+        const pct = state.budgetCents > 0 ? Math.min(100, Math.max(0, (spentCents / state.budgetCents) * 100)) : 100;
+        els.progressFill.style.width = pct + "%";
+        els.progressFill.classList.toggle("is-spent", showSpent);
+        els.progressFill.classList.toggle("over", !showSpent && remainingCents < 0);
+
+        const count = state.expenses.length;
+        els.expenseCount.textContent = count === 1 ? "1 item" : count + " items";
+        els.emptyState.style.display = count === 0 ? "block" : "none";
+
+        els.expenseList.innerHTML = "";
+        for (const item of state.expenses) {
+          const li = document.createElement("li");
+          li.className = "expense-item";
+
+          const info = document.createElement("div");
+          info.className = "expense-info";
+
+          const name = document.createElement("div");
+          name.className = "expense-name";
+          name.textContent = item.name;
+
+          const date = document.createElement("div");
+          date.className = "expense-date";
+          date.textContent = formatExpenseDate(item.createdAt);
+
+          info.append(name, date);
+
+          const right = document.createElement("div");
+          right.className = "expense-right";
+
+          const amount = document.createElement("button");
+          amount.type = "button";
+          amount.className = "expense-amount" + (item.amountCents < 0 ? " is-reimbursement" : "");
+          amount.textContent = formatSignedCents(item.amountCents);
+          amount.setAttribute("aria-label", "Edit amount for " + item.name);
+          amount.addEventListener("click", () => startInlineEdit(item, amount));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "delete-btn";
+          delBtn.setAttribute("aria-label", "Delete " + item.name);
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", () => {
+            if (!confirm('Delete "' + item.name + '" (' + formatSignedCents(item.amountCents) + ")?")) return;
+            remove(state, item);
+            saveState();
+            render();
+          });
+
+          right.append(amount, delBtn);
+          li.append(info, right);
+          els.expenseList.appendChild(li);
+        }
+      }
+
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\n") {
+            row.push(field.trim());
+            if (row.some((cell) => cell.length > 0)) rows.push(row);
+            row = [];
+            field = "";
+          } else if (ch !== "\r") {
+            field += ch;
+          }
+        }
+
+        row.push(field.trim());
+        if (row.some((cell) => cell.length > 0)) rows.push(row);
+        return rows;
+      }
+
+      function parseOptionalDate(raw) {
+        if (!raw) return null;
+        const trimmed = raw.trim();
+        if (!trimmed) return null;
+        // Treat bare YYYY-MM-DD as local midday so timezone offsets do not shift the calendar day
+        const isoDateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+        if (isoDateOnly) {
+          const d = new Date(Number(isoDateOnly[1]), Number(isoDateOnly[2]) - 1, Number(isoDateOnly[3]), 12, 0, 0);
+          return Number.isNaN(d.getTime()) ? null : d.toISOString();
+        }
+        const d = new Date(trimmed);
+        return Number.isNaN(d.getTime()) ? null : d.toISOString();
+      }
+
+      function formatCsvDate(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function escapeCsvCell(value) {
+        const str = String(value);
+        if (/[",\r\n]/.test(str)) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      }
+
+      function buildExpensesCsv() {
+        const lines = ["name,price,date"];
+        for (const item of [...state.expenses].reverse()) {
+          const name = escapeCsvCell(item.name);
+          const price = (item.amountCents / 100).toFixed(2);
+          const date = formatCsvDate(item.createdAt);
+          lines.push(name + "," + price + "," + date);
+        }
+        return lines.join("\n");
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try {
+            await navigator.clipboard.writeText(text);
+            return;
+          } catch {}
+        }
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        const copied = document.execCommand("copy");
+        temp.remove();
+        if (!copied) throw new Error("Copy failed");
+      }
+
+      function isHeaderRow(cells) {
+        if (cells.length < 2) return false;
+        const headerWords = /^(name|item|expense|description|merchant|title|price|amount|cost|total|date|time)$/i;
+        return cells.some((c) => headerWords.test(c)) && cells.every((c) => parsePriceToCents(c, { allowNegative: true }) === null);
+      }
+
+      function importCsvContent(rawText) {
+        clearStatus(els.importStatus);
+        const rows = parseCsvRows(rawText);
+        if (rows.length === 0) {
+          showStatus(els.importStatus, "No CSV rows found to import.", true);
+          return;
+        }
+
+        const startIdx = isHeaderRow(rows[0]) ? 1 : 0;
+        const imported = [];
+        const badRows = [];
+
+        for (let i = startIdx; i < rows.length; i++) {
+          const cells = rows[i];
+          if (cells.length < 2) {
+            badRows.push(i + 1);
+            continue;
+          }
+
+          let name = cells[0];
+          let amountCents = parsePriceToCents(cells[1], { allowNegative: true });
+          let createdAt = cells[2] ? parseOptionalDate(cells[2]) : null;
+
+          // Also allow date,name,price format if column 2 is not a price and column 3 is
+          if (amountCents === null && cells.length >= 3) {
+            const altCents = parsePriceToCents(cells[2], { allowNegative: true });
+            const altDate = parseOptionalDate(cells[0]);
+            if (altCents !== null && altDate !== null && (cells[1] || altCents < 0)) {
+              name = cells[1];
+              amountCents = altCents;
+              createdAt = altDate;
+            }
+          }
+
+          if (!name && amountCents !== null && amountCents < 0) {
+            name = "Reimbursement";
+          }
+
+          if (!name || amountCents === null) {
+            badRows.push(i + 1);
+            continue;
+          }
+
+          imported.push({
+            id: generateId(),
+            name,
+            amountCents,
+            createdAt: createdAt || new Date().toISOString()
+          });
+        }
+
+        if (imported.length === 0) {
+          showStatus(
+            els.importStatus,
+            "Could not import any rows. Expected format: name,price (or name,price,date).",
+            true
+          );
+          return;
+        }
+
+        // Prepend newest imported items so they appear at the top
+        imported.forEach(change);
+        state.expenses = [...imported.reverse(), ...state.expenses];
+        saveState();
+        render();
+
+        const skippedNote = badRows.length > 0
+          ? " Skipped invalid row(s): " + badRows.slice(0, 5).join(", ") + (badRows.length > 5 ? "..." : "") + "."
+          : "";
+        showStatus(
+          els.importStatus,
+          "Imported " + imported.length + (imported.length === 1 ? " expense." : " expenses.") + skippedNote,
+          false
+        );
+      }
+
+      els.tabMain.addEventListener("click", () => switchTab("main"));
+      document.getElementById("tab-insights").onclick = () => switchTab("insights");
+      els.tabSettings.addEventListener("click", () => switchTab("settings"));
+      els.remainingAmount.addEventListener("click", () => {
+        showSpent = !showSpent;
+        render();
+      });
+
+      els.expenseSignBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+      });
+
+      els.expenseSignBtn.addEventListener("click", () => {
+        const val = els.expensePrice.value.trim();
+        if (/^[-−–]/.test(val)) {
+          els.expensePrice.value = val.slice(1);
+        } else {
+          els.expensePrice.value = "-" + val;
+        }
+        updateFormLabels();
+        els.expensePrice.focus();
+        try {
+          const len = els.expensePrice.value.length;
+          els.expensePrice.setSelectionRange(len, len);
+        } catch {}
+      });
+
+      els.expensePrice.addEventListener("input", updateFormLabels);
+
+      els.expenseForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearStatus(els.formStatus);
+
+        let name = els.expenseName.value.trim();
+        const amountCents = parsePriceToCents(els.expensePrice.value, { allowNegative: true });
+
+        if (amountCents === null) {
+          const hasPriceInput = Boolean(els.expensePrice.value.trim()) || (els.expensePrice.validity && els.expensePrice.validity.badInput);
+          if (!name && !hasPriceInput) {
+            showStatus(els.formStatus, "Enter an expense name and price.", true);
+            els.expenseName.focus();
+          } else {
+            showStatus(els.formStatus, "Enter a valid price (use - for a reimbursement).", true);
+            els.expensePrice.focus();
+          }
+          return;
+        }
+
+        if (!name) {
+          if (amountCents < 0) {
+            name = "Reimbursement";
+          } else {
+            showStatus(els.formStatus, "Enter an expense name.", true);
+            els.expenseName.focus();
+            return;
+          }
+        }
+
+        state.expenses.unshift({
+          id: generateId(),
+          name,
+          amountCents,
+          createdAt: new Date().toISOString()
+        });
+        change(state.expenses[0]);
+
+        saveState();
+        render();
+
+        els.expenseName.value = "";
+        els.expensePrice.value = "";
+        updateFormLabels();
+        els.expenseName.blur();
+        els.expensePrice.blur();
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+      });
+
+      els.resetPeriodBtn.addEventListener("click", () => {
+        if (state.expenses.length === 0) return;
+        const ok = confirm(
+          "Reset this period? This clears all " +
+            state.expenses.length +
+            " expense(s) and restores your " +
+            formatCents(state.budgetCents) +
+            " budget. The next sync deletes these expenses from the test cloud."
+        );
+        if (!ok) return;
+        for (const item of state.expenses) remove(state, item);
+        showSpent = false;
+        saveState();
+        render();
+      });
+
+      els.budgetConfigForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearStatus(els.budgetStatus);
+        const cents = parsePriceToCents(els.configBudget.value);
+        if (cents === null) {
+          showStatus(els.budgetStatus, "Enter a valid budget amount greater than 0.", true);
+          return;
+        }
+        state.budgetCents = cents;
+        change(state.budgetSync);
+        saveState();
+        render();
+        els.configBudget.value = formatInputCents(cents);
+        els.configBudget.blur();
+        showStatus(els.budgetStatus, "Starting budget updated to " + formatCents(cents) + ".", false);
+      });
+
+      els.restoreDefaultBudgetBtn.addEventListener("click", () => {
+        state.budgetCents = DEFAULT_BUDGET_CENTS;
+        change(state.budgetSync);
+        saveState();
+        render();
+        els.configBudget.value = formatInputCents(DEFAULT_BUDGET_CENTS);
+        showStatus(els.budgetStatus, "Starting budget restored to $2,000.00.", false);
+      });
+
+      els.csvFileBtn.addEventListener("click", () => {
+        els.csvFileInput.value = "";
+        els.csvFileInput.click();
+      });
+
+      els.csvFileInput.addEventListener("change", () => {
+        const file = els.csvFileInput.files && els.csvFileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => importCsvContent(String(reader.result || ""));
+        reader.onerror = () => showStatus(els.importStatus, "Could not read that file.", true);
+        reader.readAsText(file);
+      });
+
+      els.pasteClipboardBtn.addEventListener("click", async () => {
+        clearStatus(els.importStatus);
+        if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") {
+          showStatus(els.importStatus, "Tap inside the box above and paste manually.", true);
+          els.csvTextarea.focus();
+          return;
+        }
+        try {
+          const text = await navigator.clipboard.readText();
+          if (!text.trim()) {
+            showStatus(els.importStatus, "Your clipboard is empty.", true);
+            return;
+          }
+          els.csvTextarea.value = text;
+          showStatus(els.importStatus, 'Pasted from clipboard. Tap "Import Lines" to add.', false);
+        } catch {
+          showStatus(els.importStatus, "Clipboard access blocked. Paste directly into the text box.", true);
+          els.csvTextarea.focus();
+        }
+      });
+
+      els.importTextBtn.addEventListener("click", () => {
+        const raw = els.csvTextarea.value;
+        importCsvContent(raw);
+        if (els.importStatus.classList.contains("ok")) {
+          els.csvTextarea.value = "";
+        }
+      });
+
+      els.exportClipboardBtn.addEventListener("click", async () => {
+        clearStatus(els.exportStatus);
+        if (state.expenses.length === 0) {
+          showStatus(els.exportStatus, "No expenses to export.", true);
+          return;
+        }
+        const csv = buildExpensesCsv();
+        try {
+          await copyTextToClipboard(csv);
+          const count = state.expenses.length;
+          showStatus(
+            els.exportStatus,
+            "Copied " + count + (count === 1 ? " item" : " items") + " to clipboard.",
+            false
+          );
+        } catch {
+          showStatus(els.exportStatus, "Could not access clipboard.", true);
+        }
+      });
+
+      els.exportFileBtn.addEventListener("click", () => {
+        clearStatus(els.exportStatus);
+        if (state.expenses.length === 0) {
+          showStatus(els.exportStatus, "No expenses to export.", true);
+          return;
+        }
+        const csv = buildExpensesCsv();
+        const filename = "budget-expenses-" + formatCsvDate(new Date().toISOString()) + ".csv";
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showStatus(els.exportStatus, "Downloaded " + filename + ".", false);
+      });
+
+      els.clearAllBtn.addEventListener("click", () => {
+        const ok = confirm("Clear test expenses and reset the budget? The next sync applies these changes to the cloud.");
+        if (!ok) return;
+        for (const item of state.expenses) remove(state, item);
+        state.budgetCents = DEFAULT_BUDGET_CENTS;
+        change(state.budgetSync);
+        showSpent = false;
+        saveState();
+        els.configBudget.value = formatInputCents(DEFAULT_BUDGET_CENTS);
+        els.csvTextarea.value = "";
+        clearStatus(els.budgetStatus);
+        clearStatus(els.importStatus);
+        clearStatus(els.exportStatus);
+        render();
+        showStatus(els.clearStatus, "All data cleared and defaults restored.", false);
+      });
+
+      els.configBudget.value = formatInputCents(state.budgetCents);
+      render();
+    })();
+  </script>
+</body>
+</html>
