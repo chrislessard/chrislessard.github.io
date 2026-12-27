@@ -67,7 +67,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       background: transparent;
       border-bottom: 1px solid var(--line);
       flex: 1;
@@ -573,6 +573,10 @@
       background: var(--line);
       margin: 16px 0;
     }
+    .category-label { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; overflow-wrap: anywhere; }
+    #categories .progress-track { margin-top: 5px; }
+    #sync-button { width: 100%; }
+    #sync-summary { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
@@ -580,6 +584,7 @@
     <nav class="topbar" aria-label="Primary">
       <div class="tabs" role="tablist">
         <button id="tab-main" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-main" type="button">Budget</button>
+        <button id="tab-insights" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-insights" type="button">Insights</button>
         <button id="tab-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-settings" type="button">Settings</button>
       </div>
     </nav>
@@ -617,7 +622,22 @@
       </div>
     </section>
 
+    <section id="panel-insights" class="panel" role="tabpanel" aria-labelledby="tab-insights">
+      <div class="card">
+        <h2 class="section-title">Spending by category</h2>
+        <p class="help-text">Current period · Net of reimbursements</p>
+        <div id="categories"></div>
+      </div>
+    </section>
+
     <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings">
+      <div class="card">
+        <h2 class="section-title">Sync</h2>
+        <p id="sync-summary" class="help-text"></p>
+        <button type="button" class="btn btn-primary" id="sync-button">Sync</button>
+        <div class="status-msg" role="status" id="sync-status"></div>
+      </div>
+
       <div class="card">
         <h2 class="section-title">Starting Budget</h2>
         <p class="help-text">System default is $2,000.00. Changing this updates your remaining budget immediately.</p>
@@ -674,7 +694,9 @@
     </section>
   </main>
 
-  <script>
+  <script type="module">
+    import { change, remove, migrate } from './ledger.mjs';
+    import { setupSync, renderInsights } from './sync-ui.js';
     (() => {
       const STORAGE_KEY = "budget_tracker_v1";
       const DEFAULT_BUDGET_CENTS = 200000;
@@ -728,7 +750,10 @@
       function createDefaultState() {
         return {
           budgetCents: DEFAULT_BUDGET_CENTS,
-          expenses: []
+          expenses: [],
+          deletedIds: [],
+          syncStarted: false,
+          budgetSync: {}
         };
       }
 
@@ -745,14 +770,21 @@
                 (e) => e && typeof e.name === "string" && Number.isInteger(e.amountCents) && e.amountCents !== 0
               )
             : [];
-          return { budgetCents, expenses };
+          return migrate({ ...createDefaultState(), ...parsed, budgetCents, expenses }, DEFAULT_BUDGET_CENTS, formatCsvDate);
         } catch {
           return createDefaultState();
         }
       }
 
       let state = loadState();
+      if (state.expenses.some(row => row.dirty) || state.budgetSync.dirty) saveState();
       let showSpent = false;
+      const refreshSync = setupSync(() => state, (next) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        state = next;
+        els.configBudget.value = formatInputCents(state.budgetCents);
+        render();
+      }, showStatus, formatCents);
 
       function saveState() {
         try {
@@ -832,18 +864,15 @@
       }
 
       function switchTab(tab) {
-        const isMain = tab === "main";
-        els.tabMain.classList.toggle("active", isMain);
-        els.tabMain.setAttribute("aria-selected", String(isMain));
-        els.panelMain.classList.toggle("active", isMain);
-
-        els.tabSettings.classList.toggle("active", !isMain);
-        els.tabSettings.setAttribute("aria-selected", String(!isMain));
-        els.panelSettings.classList.toggle("active", !isMain);
-
-        if (!isMain) {
-          els.configBudget.value = formatInputCents(state.budgetCents);
+        for (const name of ["main", "insights", "settings"]) {
+          const active = name === tab;
+          const button = document.getElementById("tab-" + name);
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-selected", String(active));
+          document.getElementById("panel-" + name).classList.toggle("active", active);
         }
+        if (tab === "insights") renderInsights(state.expenses, formatCents);
+        if (tab === "settings") els.configBudget.value = formatInputCents(state.budgetCents);
       }
 
       function startInlineEdit(item, amountBtn) {
@@ -888,6 +917,7 @@
               const newCents = parsed < 0 ? parsed : (isReimbursement ? -parsed : parsed);
               if (newCents !== item.amountCents) {
                 item.amountCents = newCents;
+                change(item);
                 saveState();
                 render();
                 return;
@@ -940,6 +970,10 @@
       }
 
       function render() {
+        refreshSync();
+        if (document.getElementById("panel-insights").classList.contains("active")) {
+          renderInsights(state.expenses, formatCents);
+        }
         const spentCents = state.expenses.reduce((sum, item) => sum + item.amountCents, 0);
         const remainingCents = state.budgetCents - spentCents;
 
@@ -993,7 +1027,7 @@
           delBtn.textContent = "×";
           delBtn.addEventListener("click", () => {
             if (!confirm('Delete "' + item.name + '" (' + formatSignedCents(item.amountCents) + ")?")) return;
-            state.expenses = state.expenses.filter((e) => e.id !== item.id);
+            remove(state, item);
             saveState();
             render();
           });
@@ -1171,6 +1205,7 @@
         }
 
         // Prepend newest imported items so they appear at the top
+        imported.forEach(change);
         state.expenses = [...imported.reverse(), ...state.expenses];
         saveState();
         render();
@@ -1186,6 +1221,7 @@
       }
 
       els.tabMain.addEventListener("click", () => switchTab("main"));
+      document.getElementById("tab-insights").onclick = () => switchTab("insights");
       els.tabSettings.addEventListener("click", () => switchTab("settings"));
       els.remainingAmount.addEventListener("click", () => {
         showSpent = !showSpent;
@@ -1248,6 +1284,7 @@
           amountCents,
           createdAt: new Date().toISOString()
         });
+        change(state.expenses[0]);
 
         saveState();
         render();
@@ -1269,10 +1306,10 @@
             state.expenses.length +
             " expense(s) and restores your " +
             formatCents(state.budgetCents) +
-            " budget."
+            " budget. The next sync deletes these expenses from the cloud."
         );
         if (!ok) return;
-        state.expenses = [];
+        for (const item of state.expenses) remove(state, item);
         showSpent = false;
         saveState();
         render();
@@ -1287,6 +1324,7 @@
           return;
         }
         state.budgetCents = cents;
+        change(state.budgetSync);
         saveState();
         render();
         els.configBudget.value = formatInputCents(cents);
@@ -1296,6 +1334,7 @@
 
       els.restoreDefaultBudgetBtn.addEventListener("click", () => {
         state.budgetCents = DEFAULT_BUDGET_CENTS;
+        change(state.budgetSync);
         saveState();
         render();
         els.configBudget.value = formatInputCents(DEFAULT_BUDGET_CENTS);
@@ -1386,13 +1425,13 @@
       });
 
       els.clearAllBtn.addEventListener("click", () => {
-        const ok = confirm("Clear all saved expenses and reset settings to defaults?");
+        const ok = confirm("Clear saved expenses and reset the budget? The next sync applies these changes to the cloud.");
         if (!ok) return;
-        state = createDefaultState();
+        for (const item of state.expenses) remove(state, item);
+        state.budgetCents = DEFAULT_BUDGET_CENTS;
+        change(state.budgetSync);
         showSpent = false;
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch {}
+        saveState();
         els.configBudget.value = formatInputCents(DEFAULT_BUDGET_CENTS);
         els.csvTextarea.value = "";
         clearStatus(els.budgetStatus);
