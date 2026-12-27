@@ -1,9 +1,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{app}/{uid}/records/{record} {
+    match /budget/{uid}/records/{record} {
       function owner() {
-        return app in ['budget', 'budgetTest'] && request.auth != null && request.auth.uid == uid
+        return request.auth != null && request.auth.uid == uid
           && uid == '5wBSM2415WU7LxakRQvctkf6Lsk2';
       }
       function valid() {
