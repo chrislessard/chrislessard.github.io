@@ -4,16 +4,19 @@ service cloud.firestore {
     match /budgetTest/{uid}/records/{record} {
       function owner() {
         return request.auth != null && request.auth.uid == uid
-          && uid == 'REPLACE_WITH_FIREBASE_UID';
+          && uid == '5wBSM2415WU7LxakRQvctkf6Lsk2';
+      }
+      function valid() {
+        let data = request.resource.data;
+        return data.id == record && data.version is string
+          && data.amountCents is int
+          && (record == 'budget' ? data.amountCents > 0
+            : (data.name is string && data.createdAt is string));
       }
       allow read, delete: if owner();
-      allow create, update: if owner()
-        && request.resource.data.id == record
-        && request.resource.data.version is string
-        && request.resource.data.amountCents is int
-        && (record == 'budget' ? request.resource.data.amountCents > 0
-          : (request.resource.data.name is string && request.resource.data.createdAt is string))
-        && (resource == null || request.resource.data.version != resource.data.version);
+      allow create: if owner() && valid();
+      allow update: if owner() && valid()
+        && request.resource.data.version != resource.data.version;
     }
   }
 }
